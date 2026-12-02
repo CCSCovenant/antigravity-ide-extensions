@@ -1,0 +1,29 @@
+{
+  "name": "agy-token-metrics",
+  "publisher": "local",
+  "displayName": "AGY 上下文与 Token 成本统计",
+  "version": "0.4.0",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/CCSCovenant/antigravity-ide-extensions.git" },
+  "description": "汇总 IDE 与 CLI 的上下文、Cache / Input / Output 用量和 API 等价成本，按实测额度百分比推测双池周限额。",
+  "engines": { "vscode": "^1.80.0" },
+  "extensionKind": ["ui"],
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "scripts": { "test": "node --test test/plugin.test.js" },
+  "contributes": {
+    "commands": [
+      { "command": "agyTokenMetrics.openPanel", "title": "打开上下文、三项用量与周限额面板", "category": "AGY Metrics" },
+      { "command": "agyTokenMetrics.refresh", "title": "刷新本地轨迹并校准官方配额", "category": "AGY Metrics" }
+    ],
+    "configuration": {
+      "title": "AGY 上下文与 Token 成本统计",
+      "properties": {
+        "agyTokenMetrics.pollIntervalMs": { "type": "integer", "default": 2000, "minimum": 500, "description": "检查本机 IDE 和 CLI 轨迹更新的间隔（毫秒）。" },
+        "agyTokenMetrics.customPricingPath": { "type": "string", "default": "", "scope": "machine", "description": "自定义模型费率 JSON 文件路径；留空时自动尝试读取 ~/.gemini/antigravity/token-metrics-pricing.json。" },
+        "agyTokenMetrics.cliPath": { "type": "string", "default": "agy", "scope": "machine", "description": "读取 /usage 的 agy 可执行文件名称或绝对路径。" }
+      }
+    }
+  }
+}

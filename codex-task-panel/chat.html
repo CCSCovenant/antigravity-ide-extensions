@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-NONCE'; script-src 'nonce-NONCE'">
+<style nonce="NONCE">
+*{box-sizing:border-box}
+body{
+  --surface:var(--card,var(--vscode-sideBar-background));
+  --edge:var(--card-border,var(--border,var(--vscode-panel-border)));
+  --text:var(--foreground,var(--vscode-foreground));
+  --muted:var(--muted-foreground,var(--vscode-descriptionForeground));
+  --accent:var(--link,var(--vscode-textLink-foreground));
+  --ok:var(--success,var(--vscode-testing-iconPassed));
+  --fail:var(--error,var(--vscode-errorForeground));
+  --warn:var(--warning,var(--vscode-editorWarning-foreground));
+  --code:var(--code-foreground,var(--vscode-editor-foreground));
+  --code-bg:var(--vscode-textCodeBlock-background);
+  --mono:var(--vscode-editor-font-family,ui-monospace,monospace);
+  margin:0;height:100vh;display:flex;flex-direction:column;
+  color:var(--text);background:var(--surface);font:13px/1.55 var(--vscode-font-family,system-ui,sans-serif)
+}
+header{padding:10px 14px;border-bottom:1px solid var(--edge)}
+.title-row,.chips,.composer-bar{display:flex;align-items:center;gap:6px;min-width:0}
+.title-row h1{font-size:14px;font-weight:650;margin:0;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chips{flex-wrap:wrap;margin-top:5px}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--edge);border-radius:999px;padding:0 7px;color:var(--muted);font-size:11px;white-space:nowrap}
+.role{color:var(--text);font-weight:650}.model{font-family:var(--mono);color:var(--code)}
+.running{color:var(--accent)}.done{color:var(--ok)}.error{color:var(--fail)}.disconnected{color:var(--warn)}
+.state::before{content:"";width:5px;height:5px;margin-right:5px;border-radius:50%;background:currentColor}
+#settings{background:transparent;color:var(--muted);font-size:16px;padding:1px 5px}
+#settings:hover{background:var(--vscode-toolbar-hoverBackground);color:var(--text)}
+main{min-height:0;flex:1;overflow:auto;scrollbar-gutter:stable;padding:5px clamp(12px,4vw,28px) 14px}
+main>*{max-width:48rem;margin-inline:auto}
+.msg{margin-block:12px;overflow-wrap:anywhere}
+.user{max-width:min(92%,42rem);width:fit-content;margin-right:0;border:1px solid var(--edge);border-radius:11px;background:var(--vscode-textBlockQuote-background);padding:7px 11px}
+.turn-role,.usage,summary,#notice{font-size:11px;color:var(--muted)}
+.turn-role{display:block;margin-top:5px}
+.prompt-body{margin-top:6px}
+.body>:first-child{margin-top:0}.body>:last-child{margin-bottom:0}.body p{margin:.55em 0}
+.body h1,.body h2,.body h3,.body h4{line-height:1.35;margin:1em 0 .4em;font-weight:650}
+.body h1{font-size:1.35em}.body h2{font-size:1.2em}.body h3{font-size:1.08em}
+.body ul,.body ol{padding-left:1.5em;margin:.45em 0}.body li+li{margin-top:.2em}
+.body code,.tool code{font-family:var(--mono);color:var(--code);font-size:.9em}
+.body :not(pre)>code{background:var(--code-bg);border-radius:4px;padding:.1em .25em}
+.body pre{overflow:auto;background:var(--code-bg);padding:9px 12px;border-radius:7px;line-height:1.45}
+.body blockquote{margin:.6em 0;padding-left:10px;border-left:2px solid var(--vscode-textBlockQuote-border)}
+.body table{display:block;overflow-x:auto;border-spacing:0;max-width:100%}
+.body th,.body td{padding:4px 8px;border-bottom:1px solid var(--edge);text-align:left}
+.body a{color:var(--accent)}
+.activity{margin-block:8px;border:1px solid var(--edge);border-radius:8px;padding:5px 8px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:5px;height:5px;border-right:1px solid currentColor;border-top:1px solid currentColor;transform:rotate(45deg);margin:0 3px 0 1px;flex:none}
+details[open]>summary::before{transform:rotate(135deg)}
+.tool{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;align-items:start;padding:5px 0;border-top:1px solid var(--edge)}
+.tool:first-of-type{margin-top:5px}
+.tool code{white-space:pre-wrap;overflow-wrap:anywhere}.tool small{color:var(--muted)}.tool.error small{color:var(--fail)}
+.usage{margin-block:5px}
+footer{padding:7px 12px 10px}
+#notice{display:block;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 4px}
+#notice:empty{display:none}
+.composer{border:1px solid var(--vscode-input-border,var(--edge));border-radius:11px;background:var(--vscode-input-background);padding:7px 9px}
+.composer:focus-within{border-color:var(--vscode-focusBorder)}
+textarea{display:block;width:100%;min-height:44px;resize:vertical;font:inherit;color:var(--vscode-input-foreground,var(--text));background:transparent;border:0;outline:none}
+.composer-bar{justify-content:space-between}
+select{min-width:0;max-width:100%;font:inherit;font-size:11px;border:1px solid var(--vscode-dropdown-border,var(--edge));border-radius:6px;padding:3px 4px;color:var(--vscode-dropdown-foreground,var(--text));background:var(--vscode-dropdown-background,var(--surface))}
+button{font:inherit;white-space:nowrap;background:var(--vscode-button-background);color:var(--vscode-button-foreground);border:0;border-radius:7px;padding:3px 9px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <span id="role" class="pill role"></span>
+    <h1 id="title"></h1>
+    <button id="settings" type="button" aria-label="模型与角色设置" title="模型与角色设置">⚙</button>
+  </div>
+  <div class="chips">
+    <span id="model" class="pill model"></span>
+    <span id="sandbox" class="pill"></span>
+    <span id="state" class="pill state"></span>
+  </div>
+</header>
+<main id="log" aria-label="任务对话"></main>
+<footer>
+  <small id="notice" role="status"></small>
+  <div class="composer">
+    <textarea aria-label="给 Codex 发消息" placeholder="给 Codex 发消息…" disabled></textarea>
+    <div class="composer-bar">
+      <select id="route" aria-label="角色与模型" disabled></select>
+      <button id="send" type="button" disabled>发送</button>
+    </div>
+  </div>
+</footer>
+<script nonce="NONCE">
+const api = acquireVsCodeApi();
+const q = selector => document.querySelector(selector);
+const log = q('#log'), box = q('textarea'), button = q('#send'), route = q('#route');
+const drafts = api.getState()?.drafts || {};
+let task;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function enabled() {
+  button.disabled = !task?.canSend || !box.value.trim();
+}
+
+function submit() {
+  if (button.disabled) return;
+  const option = task.options[route.selectedIndex];
+  api.postMessage({
+    type: 'send', id: task.id, text: box.value,
+    modelOverride: option.model, effortOverride: option.effort,
+    serviceTierOverride: option.serviceTier, roleOverride: option.role
+  });
+  button.disabled = true;
+}
+
+button.onclick = submit;
+q('#settings').onclick = () => api.postMessage({ type: 'openSettings' });
+box.oninput = () => {
+  drafts[task.id] = box.value;
+  api.setState({ drafts });
+  enabled();
+};
+box.onkeydown = event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+    event.preventDefault();
+    submit();
+  }
+};
+
+function details(block, label, className, previous) {
+  const node = element('details', '', className);
+  node.dataset.key = block.key;
+  node.open = previous.get(block.key)?.open ?? false;
+  node.append(element('summary', label));
+  return node;
+}
+
+function renderBlock(block, previous) {
+  if (block.type === 'usage') return element('p', block.label, 'usage');
+  if (block.type === 'tools') {
+    const group = details(block, '工具调用 · ' + block.steps.length + ' 步', 'activity', previous);
+    for (const step of block.steps) {
+      const line = element('div', '', 'tool ' + step.status);
+      const icon = element('span', '', step.status);
+      icon.innerHTML = step.icon;
+      line.append(icon, element('code', step.title), element('small', step.detail));
+      group.append(line);
+    }
+    return group;
+  }
+  if (block.type === 'user' && !block.title.trim()) return;
+  const user = block.type === 'user';
+  const article = element('article', '', 'msg ' + (user ? 'user' : 'assistant'));
+  const content = element('div', '', 'body');
+  content.innerHTML = block.html;
+  if (user && block.title.split(/\r?\n/).length > 8) {
+    const prompt = details(block, '查看完整指令', 'prompt', previous);
+    content.classList.add('prompt-body');
+    prompt.append(content);
+    article.append(prompt);
+  } else article.append(content);
+  if (user) article.append(element('small', block.roleLabel + ' · ' + block.modelLabel, 'turn-role'));
+  return article;
+}
+
+function render(next) {
+  const same = task?.id === next.id;
+  const scroll = !same || log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const previous = new Map(same ? [...log.querySelectorAll('details')].map(node => [node.dataset.key, node]) : []);
+  const selected = same ? route.selectedIndex : 0;
+  task = next;
+  if (!same) box.value = drafts[task.id] || '';
+  q('#title').textContent = task.title;
+  q('#title').title = task.title;
+  q('#role').textContent = task.role;
+  q('#model').textContent = task.model;
+  q('#sandbox').textContent = task.sandbox || '—';
+  q('#state').textContent = task.status;
+  q('#state').className = 'pill state ' + task.state;
+  q('#notice').textContent = task.notice;
+  route.replaceChildren(...task.options.map(option => element('option', option.label)));
+  route.selectedIndex = Math.max(0, selected);
+
+  const fragment = document.createDocumentFragment();
+  for (const block of task.blocks) {
+    const node = renderBlock(block, previous);
+    if (node) fragment.append(node);
+  }
+  log.replaceChildren(fragment);
+  if (scroll) log.scrollTop = log.scrollHeight;
+  button.textContent = task.busy ? '排队发送' : '发送';
+  box.disabled = route.disabled = !task.canSend;
+  enabled();
+}
+
+window.addEventListener('message', ({ data }) => {
+  if (data.type === 'accepted') {
+    delete drafts[data.id];
+    api.setState({ drafts });
+    if (task?.id === data.id) { box.value = ''; enabled(); }
+  }
+  if (data.type === 'render') render(data.task);
+});
+api.postMessage({ type: 'ready' });
+</script>
+</body>
+</html>

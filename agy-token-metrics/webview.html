@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-__NONCE__'; style-src 'nonce-__NONCE__'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGY 上下文 · Token 三项统计 · 周限额推测</title>
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:var(--vscode-editor-background,#171a1d);--fg:var(--vscode-editor-foreground,#e2e6e9);--muted:var(--vscode-descriptionForeground,#9ea7ab);--line:var(--vscode-widget-border,color-mix(in srgb,var(--fg) 18%,transparent));--surface:color-mix(in srgb,var(--fg) 3%,var(--bg));--accent:var(--vscode-textLink-foreground,#55badd);--cache:#39ac8b;--input:#df984d;--output:#a78ad8;--mono:var(--vscode-editor-font-family,monospace)}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:var(--bg);font:13px/1.55 var(--vscode-font-family,system-ui);font-variant-numeric:tabular-nums}main{max-width:1660px;margin:auto;padding:28px clamp(16px,3vw,48px) 60px}h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,2.6vw,32px);letter-spacing:-.035em;font-weight:600}h2{font-size:18px}h3{font-size:14px;font-weight:600}small,.muted,.sub{color:var(--muted)}small,.sub{font-size:12px}.sub{overflow-wrap:anywhere}.toolbar,.heading,.charthead,.poolhead,.legend,.switches{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.heading,.charthead,.poolhead{justify-content:space-between}.toolbar{margin:18px 0 20px}.toolbar select{flex:1;min-width:100px;max-width:680px}.cards,.pools,.charts{display:grid;gap:12px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.pools,.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.card,.pool,.chart,.fold{background:var(--surface);border:1px solid var(--line);border-radius:9px;min-width:0}.card,.pool,.chart{padding:16px}.card h3{color:var(--muted);font-size:12px}.value,.result{font:600 clamp(19px,2vw,29px)/1.35 var(--mono);margin:7px 0}.result{font-size:20px}.value span{font-size:.56em;color:var(--muted)}.heading{margin:26px 0 10px}.charthead{min-height:32px;margin-bottom:12px}.chart{overflow:hidden}.badge{border:1px solid var(--line);padding:2px 7px;border-radius:5px;color:var(--muted);font-size:11px}.poolhead{margin-bottom:12px}.estimate{border-block:1px solid var(--line);margin:12px 0;padding:10px 0}.estimate p+p{margin-top:5px}
+button,select{font:inherit;color:var(--vscode-input-foreground,var(--fg));background:var(--vscode-input-background,var(--bg));border:1px solid var(--line);border-radius:5px;padding:5px 9px}button,select,summary,[data-conv]{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--vscode-focusBorder,var(--accent));outline-offset:2px}button:disabled{opacity:.65;cursor:wait}.legend{color:var(--muted);font-size:12px}.legend i{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:4px}.cache{fill:var(--cache);background:var(--cache)}.input{fill:var(--input);background:var(--input)}.output{fill:var(--output);background:var(--output)}.meter{display:block;width:100%;height:7px;margin:9px 0}.track{fill:var(--line)}.occupancy{fill:var(--accent)}.marker{stroke:var(--fg);stroke-width:2;vector-effect:non-scaling-stroke}
+.plot{overflow-x:auto}.plot svg{display:block;width:100%;min-width:320px;height:198px}.axis{fill:var(--muted);font:10px var(--mono)}.grid{stroke:var(--line);stroke-width:1}.peak{stroke:var(--accent);stroke-dasharray:4 4}.ratio{stroke:var(--accent);stroke-width:1.7;fill:none}.hint{font-size:11px;color:var(--muted)}.models{max-height:260px;overflow:auto}.model{display:grid;grid-template-columns:minmax(110px,1fr) minmax(90px,1fr) auto;align-items:center;gap:10px;margin:10px 0}.model .meter{margin:4px 0}.model strong{overflow-wrap:anywhere}.model aside{text-align:right}.model small{display:block}.fold{margin-top:8px}.fold summary{padding:12px 16px;font-weight:600}.fold[open] summary{border-bottom:1px solid var(--line)}.tablewrap{overflow:auto;max-height:440px}.tablewrap h3{padding:9px 12px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:var(--bg);color:var(--muted)}tr[data-conv]:hover{background:var(--bg)}#tip{position:fixed;z-index:5;pointer-events:none;white-space:pre-line;max-width:min(390px,90vw);border:1px solid var(--line);background:var(--vscode-editorHoverWidget-background,var(--bg));color:var(--fg);padding:8px 12px;border-radius:6px;box-shadow:0 4px 18px #0003;font:12px/1.6 var(--mono)}#sync-status{overflow-wrap:anywhere}.empty{padding:30px 0;text-align:center;color:var(--muted)}@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:780px){.pools,.charts{grid-template-columns:1fr}}@media(max-width:460px){.cards{grid-template-columns:1fr}.model{grid-template-columns:1fr 1fr}.model aside{text-align:left}.toolbar select{flex-basis:100%}}
+.plot svg.long{width:revert;min-width:100%}
+.step-sort{margin:8px 12px}
+</style>
+</head>
+<body><main>
+<header><h1>AGY 上下文 · Token 三项统计 · 周限额推测</h1><p class="sub" id="sources"></p><p class="sub" id="stamp"></p>
+<div class="toolbar"><select id="conversation" aria-label="选择会话"></select><div class="switches"><button data-scope="all" aria-pressed="true">全部会话</button><button data-scope="main" aria-pressed="false">仅主会话</button></div><button id="refresh">刷新并校准</button></div></header>
+<div class="cards"><article class="card" id="ctx"></article><article class="card" id="tokens"></article><article class="card" id="costs"></article><article class="card" id="week"></article></div>
+<section><div class="heading"><h2>双池周限额推测</h2><button id="sync">主动校准配额</button></div><p class="sub" role="status" id="sync-status"></p><div class="pools" id="pools"></div></section>
+<section><div class="heading"><h2>用量分析</h2><div class="legend"><span><i class="cache"></i>Cache Read</span><span><i class="input"></i>新增 Input</span><span><i class="output"></i>Output</span></div></div>
+<div class="charts">
+<article class="chart"><div class="charthead"><h3>上下文窗口演进</h3><small>虚线 峰值 · 实线 占用率</small></div><div class="plot" id="context-chart"></div></article>
+<article class="chart"><div class="charthead"><h3>单步三项构成</h3><div id="step-units"></div></div><div class="plot" id="step-chart"></div></article>
+<article class="chart"><div class="charthead"><h3>模型成本与 Token 对比</h3><small>上行 成本 · 下行 Token</small></div><div class="models" id="model-chart"></div></article>
+<article class="chart"><div class="charthead"><h3>每日三项趋势</h3><div id="day-units"></div></div><div class="plot" id="day-chart"></div></article>
+</div></section><section><div class="heading"><h2>统计明细</h2></div>
+<details class="fold" id="rates"><summary>当前模型估算费率</summary><div class="tablewrap"></div></details>
+<details class="fold" id="groups"><summary>按模型 &amp; 按日期 Cache / Input / Output 与成本汇总表</summary><div class="tablewrap"></div></details>
+<details class="fold" id="sessions"><summary>历史会话列表</summary><div class="tablewrap"></div></details>
+<details class="fold" id="steps"><summary>当前会话单步原始明细表</summary><button type="button" class="step-sort" id="step-sort">排序：最新在上</button><div class="tablewrap"></div></details>
+</section></main><div id="tip" role="tooltip" hidden></div>
+<script nonce="__NONCE__">
+'use strict';
+const vscode = acquireVsCodeApi();
+const $ = id => document.getElementById(id);
+const poolNames = { gemini: 'Gemini', claude_gpt: 'Claude / GPT' };
+const ids = Object.keys(poolNames);
+const classes = ['cache','input','output'], labels = ['Cache Read','新增 Input','Output'];
+const tokenKeys = ['cacheReadTokens','inputTokens','outputTokens'], costKeys = ['cacheCostUsd','inputCostUsd','outputCostUsd'];
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const integer = n => n.toLocaleString('en-US');
+const usd = n => '$' + n.toFixed(2);
+function detailUsd(n) {
+  if (n === 0 || Math.abs(n) >= 1) return usd(n);
+  return '$' + n.toFixed(Math.abs(n) >= 0.01 ? 3 : 4);
+}
+const short = new Intl.NumberFormat('en', {notation:'compact', maximumFractionDigits:1});
+const compact = n => short.format(n).replace('K','k');
+const pc = n => (n * 100).toFixed(1) + '%';
+const clamp = n => Math.max(0, Math.min(1, n));
+const clock = ms => new Date(ms).toLocaleString();
+const post = (type, data = {}) => vscode.postMessage({type, ...data});
+const empty = '<p class="empty">暂无已完成步骤</p>';
+let historyData, snapshot, selectedId, scope = 'all';
+const units = {step:'cost', day:'cost'};
+let newestStepFirst = true;
+function values(row, cost, sums = false) {
+  return (cost ? costKeys : tokenKeys).map(key => row[sums ? 'sum'+key[0].toUpperCase()+key.slice(1) : key]);
+}
+function detailsText(row, sums = false) {
+  const tokens = values(row,false,sums), costs = values(row,true,sums);
+  return labels.map((l,i) => `${l}  ${integer(tokens[i])} tok · ${detailUsd(costs[i])}`).join('\n');
+}
+function meter(parts, max = parts.reduce((a,b)=>a+b,0), colors = classes, mark = null) {
+  let x = 0;
+  const pieces = parts.map((n,i) => {
+    const w = max ? clamp(n/max)*100 : 0;
+    const r = `<rect class="${colors[i]}" x="${x}" width="${w}" height="7"/>`;
+    x += w; return r;
+  }).join('');
+  const marker = mark == null ? '' : `<line class="marker" x1="${clamp(mark)*99.8}" x2="${clamp(mark)*99.8}" y2="7"/>`;
+  return `<svg class="meter" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="7"/>${pieces}${marker}</svg>`;
+}
+function distribution(title,row,cost) {
+  const parts = values(row,cost,true), total = cost ? row.sumTotalCostUsd : row.sumTotalTokens;
+  const fmt = cost ? usd : integer;
+  return `<h3>${title}</h3><div class="value">${cost ? usd(total) : compact(total)}</div>${meter(parts)}<div class="sub">${labels.map((l,i)=>`${l} ${fmt(parts[i])} (${pc(total ? parts[i]/total : 0)})`).join(' · ')}</div>`;
+}
+function activeScope() { return historyData.scopes[scope]; }
+function visibleConvs() { return historyData.conversations.filter(c=>scope==='all'||!c.isSubagent); }
+function current() { return historyData.conversations.find(c=>c.convId===selectedId); }
+function chooseConversation() {
+  const list = visibleConvs();
+  if (!list.some(c=>c.convId===selectedId)) selectedId = activeScope().totals.activeConvId ?? list[0]?.convId;
+  const select = $('conversation');
+  select.replaceChildren(...list.map(c => new Option(`[${c.isSubagent?'子':'主'}] ${c.title} · 峰值 ${compact(c.peakContextTokens)} · ${usd(c.sumTotalCostUsd)}`, c.convId)));
+  if (selectedId != null) select.value = selectedId;
+}
+function renderHistory() {
+  chooseConversation();
+  const c = current(), t = activeScope().totals;
+  $('ctx').innerHTML = '<h3>当前会话上下文</h3>' + (c?.latestStep ?
+    `<div class="value">${compact(c.latestContextTokens)} <span>/ ${compact(c.latestContextLimitTokens)} (${pc(c.latestContextUsageRatio)})</span></div>${meter([c.latestContextUsageRatio],1,['occupancy'],c.peakContextUsageRatio)}<p class="sub">峰值 ${integer(c.peakContextTokens)} · 均值 ${integer(Math.round(c.avgContextTokens))} · 缓存命中率 ${pc(c.latestCacheHitRatio)}</p>` : empty);
+  $('tokens').innerHTML = distribution('Cache / Input / Output Token',t,false);
+  $('costs').innerHTML = distribution('Cache / Input / Output API 成本',t,true);
+  $('sources').textContent = historyData.brainDirs.map(d => d.runtimeSource.toUpperCase()+'  '+d.path).join('　·　');
+  drawCharts();
+  document.querySelectorAll('details[open]').forEach(renderFold);
+}
+function renderSyncStatus(syncing, message) {
+  for (const [id, label] of [['refresh', '刷新并校准'], ['sync', '主动校准配额']]) {
+    $(id).disabled = syncing;
+    $(id).textContent = syncing ? '校准中…' : label;
+  }
+  const last = snapshot?.state.lastSyncedAtMs;
+  const lastTime = last ? '上次官方校准：' + new Date(last).toLocaleTimeString('zh-CN', { hour12: false }) : '等待首次官方校准';
+  $('sync-status').textContent = syncing ? '正在同步官方 /usage 配额…' : [lastTime, message].filter(Boolean).join(' · ');
+}
+function renderWeek() {
+  const pools = snapshot.weekly;
+  const calibrated = ids.every(id => pools[id].window.mode !== 'uncalibrated_7d');
+  $('week').innerHTML = `<h3>${calibrated ? '本周重置后双池消耗' : '双池消耗（周起点待校准）'}</h3><div class="value">${usd(ids.reduce((s,id)=>s+pools[id].currentWeek.totalCostUsd,0))}</div><p class="sub">${ids.map(id=>`${poolNames[id]}　${usd(pools[id].currentWeek.totalCostUsd)} / ${pools[id].inferredWeeklyLimitUsd==null?'待校准':'~'+usd(pools[id].inferredWeeklyLimitUsd)}`).join('<br>')}</p>`;
+  for (const id of ids) {
+    const node = $('pool-'+id), q = pools[id], w = q.currentWeek;
+    const mins = Math.ceil(q.window.remainingResetMs / 60000);
+    const cal = snapshot.state.pools[id];
+    const mode = q.window.mode;
+    let badge = '待自动校准重置周期';
+    if (mode === 'anchored') badge = `官方周剩余 ${cal.remainingPct.toFixed(2)}% · 距重置 ${Math.floor(mins/60)}h ${mins%60}m`;
+    if (mode === 'quota_full') badge = '官方周剩余 100.00% · 满额可用';
+    node.querySelector('.badge').textContent = badge;
+    const reading = node.querySelector('.reading');
+    reading.hidden = cal?.fiveHourRemainingPct == null;
+    reading.textContent = reading.hidden ? '' : `官方实时额度：周剩余 ${cal.remainingPct.toFixed(2)}%（已耗 ${cal.usedPct.toFixed(2)}%） · 5h 窗口剩余 ${cal.fiveHourRemainingPct.toFixed(2)}%${cal.fiveHourResetRaw ? '（' + cal.fiveHourResetRaw + '）' : ''}`;
+    const ts = values(w,false), cs = values(w,true);
+    node.querySelector('.spend').innerHTML = `<strong>${mode === 'uncalibrated_7d' ? '近 7 天累计消耗（待校准周起点）' : '本周重置后消耗'}　${usd(w.totalCostUsd)}</strong>${meter(cs)}<p class="sub">${labels.map((l,i)=>`${l} ${usd(cs[i])} (${integer(ts[i])} tok)`).join(' · ')}</p>`;
+    node.querySelector('.estimate').innerHTML = (q.inferredWeeklyLimitUsd==null ? '' :
+      `<div class="result">推测周限额　${usd(q.inferredWeeklyLimitUsd)}</div><p>实时推测剩余　<strong>${usd(q.estimatedRemainingUsd)}</strong> (${q.estimatedRemainingPctNow.toFixed(1)}%)</p>${meter([q.estimatedUsedPctNow/100],1,['occupancy'])}`) + `<p class="sub">${esc(q.formulaText)}</p>`;
+  }
+}
+function unitButtons(key) {
+  $(key+'-units').innerHTML = ['cost','token'].map(v=>`<button data-chart="${key}" data-unit="${v}" aria-pressed="${units[key]===v}">${v==='cost'?'$ 成本':'Token 数'}</button>`).join(' ');
+}
+function plot(rows, kind, cost) {
+  if (!rows.length) return empty;
+  const context = kind==='context', day = kind==='day';
+  const parts = rows.map(r=>values(r,cost,day).slice(0,context?2:3));
+  const maximum = Math.max(1e-12, ...parts.map(a=>a.reduce((x,y)=>x+y,0)));
+  const n = rows.length, W = Math.max(530,n*9+100), start = 58, end = W-(context?46:14);
+  const top = 16, base = 164, height = base-top, slot = (end-start)/n, bar = Math.min(42,slot*.74);
+  const y = fraction => base - fraction*height;
+  let svg = '';
+  for (const f of [0,.5,1]) {
+    svg += `<line class="grid" x1="${start}" x2="${end}" y1="${y(f)}" y2="${y(f)}"/><text class="axis" x="${start-5}" y="${y(f)+4}" text-anchor="end">${cost?usd(f*maximum):compact(Math.round(f*maximum))}</text>`;
+  }
+  const rightMax = context ? Math.max(1,...rows.map(r=>r.contextUsageRatio)) : 1;
+  if (context) {
+    for(const f of [0,.5,1]) svg+=`<text class="axis" x="${end+4}" y="${y(f)+4}">${Math.round(f*rightMax*100)}%</text>`;
+  }
+  const points = [];
+  const hits = [];
+  rows.forEach((r,i)=>{
+    const x=start+slot*(i+.5);
+    const label = day?r.date:'#'+r.stepIndex;
+    const tip = (day ? `${r.date} · ${r.convCount} 会话 · ${r.stepCount} 步 · 峰值 ${integer(r.peakContextTokens)}` :
+      `#${r.stepIndex} · ${r.model}\n上下文 ${integer(r.contextTokens)} / ${integer(r.contextLimitTokens)} (${pc(r.contextUsageRatio)})\n缓存命中 ${pc(r.cacheHitRatio)} · ΔCtx ${integer(r.contextDeltaTokens)}`)+'\n'+detailsText(r,day);
+    let stacked=0;
+    parts[i].forEach((v,j)=>{
+      stacked+=v;
+      svg+=`<rect class="${classes[j]}" x="${x-bar/2}" y="${y(stacked/maximum)}" width="${bar}" height="${v/maximum*height}"/>`;
+    });
+    if (context) points.push([x,y(r.contextUsageRatio/rightMax)]);
+    if (i===0 || i===n-1 || (i % Math.max(1,Math.ceil(72/slot))===0 && (n-1-i)*slot>55)) {
+      svg+=`<text class="axis" x="${x}" y="184" text-anchor="middle">${esc(label)}</text>`;
+    }
+    hits.push(`<rect x="${x-slot/2}" y="8" width="${slot}" height="166" fill="transparent" tabindex="0" data-tip="${esc(tip)}"/>`);
+  });
+  if(context) {
+    const peakY = y(Math.max(...rows.map(r=>r.contextTokens))/maximum);
+    svg+=`<line class="peak" x1="${start}" x2="${end}" y1="${peakY}" y2="${peakY}"/><polyline class="ratio" points="${points.map(p=>p.join(',')).join(' ')}"/>`;
+    if(n===1) svg+=`<circle class="occupancy" cx="${points[0][0]}" cy="${points[0][1]}" r="2.5"/>`;
+  }
+  return `<svg class="${n>55?'long':''}" viewBox="0 0 ${W} 198" width="${W}" preserveAspectRatio="none" aria-label="${day?'按日':'按步'}${context?'上下文及占用率':cost?'成本':'Token'}">${svg}${hits.join('')}</svg>`;
+}
+function drawCharts() {
+  const steps=current()?.steps ?? [], {byModel,byDay}=activeScope();
+  $('context-chart').innerHTML=plot(steps,'context',false);
+  for(const key of ['step','day']){
+    unitButtons(key);
+    $(key+'-chart').innerHTML=plot(key==='step'?steps:[...byDay].reverse(),key,units[key]==='cost');
+  }
+  const maxCost=Math.max(0,...byModel.map(m=>m.sumTotalCostUsd)), maxTok=Math.max(0,...byModel.map(m=>m.sumTotalTokens));
+  $('model-chart').innerHTML=byModel.map(m=>`<div class="model" tabindex="0" data-tip="${esc(m.model+'\n'+detailsText(m,true))}"><strong>${esc(m.model)}</strong><div>${meter(values(m,true,true),maxCost)}${meter(values(m,false,true),maxTok)}</div><aside>${usd(m.sumTotalCostUsd)} · ${m.stepCount} 步<small>${esc(m.tierLabel)}</small></aside></div>`).join('') || empty;
+}
+function table(head,rows,ids=[]) {
+  return `<table><thead><tr>${head.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${ids[i]!=null?` tabindex="0" data-conv="${esc(ids[i])}"`:''}>${r.map(cell=>'<td>'+esc(cell)+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderFold(el) {
+  if (!historyData || !el.open) return;
+  const g=activeScope(), c=current(), list=visibleConvs();
+  let html;
+  if (el.id==='rates') {
+    html='<p class="sub">每百万 Token 的美元估算价。当前目录包含公开模型的内置参考估算价，以及可选的本地配置（默认 ~/.gemini/antigravity/token-metrics-pricing.json）。自定义规则优先匹配。</p>'+
+      table(['模型','配额池','窗口','Input $','Cache Read $','Output $','当前档位'],historyData.pricing.map(r=>[r.model,poolNames[r.pool],integer(r.contextLimitTokens),r.inputPerM,r.cacheReadPerM,r.outputPerM,r.tierLabel]));
+  } else if (el.id==='groups') {
+    const grouped=(key,rows)=>table([key==='date'?'日期':'模型',...(key==='date'?['会话']:[]),'步数','峰值上下文',...labels,'总 Token','Cache $','Input $','Output $','合计 $'],rows.map(r=>[r[key],...(key==='date'?[r.convCount]:[]),r.stepCount,integer(r.peakContextTokens),...values(r,false,true).map(integer),integer(r.sumTotalTokens),...values(r,true,true).map(detailUsd),detailUsd(r.sumTotalCostUsd)]));
+    html='<h3>按模型</h3>'+grouped('model',g.byModel)+'<h3>按日期</h3>'+grouped('date',g.byDay);
+  } else if (el.id==='sessions') {
+    html=table(['会话','来源','步数','峰值上下文','平均上下文',...labels,'合计 $'],list.map(r=>[(r.isSubagent?'[子] ':'[主] ')+r.title,r.runtimeSource.toUpperCase(),r.stepCount,integer(r.peakContextTokens),integer(Math.round(r.avgContextTokens)),...values(r,false,true).map(integer),detailUsd(r.sumTotalCostUsd)]),list.map(r=>r.convId));
+  } else {
+    const rows = [...(c?.steps ?? [])].sort((a,b) => a.startMs - b.startMs || a.stepIndex - b.stepIndex);
+    if (newestStepFirst) rows.reverse();
+    html=table(['#Step','时间','模型','上下文','占用率','Δ上下文','新增 Input','Cache Read','Output','Input $','Cache $','Output $','总计 $'],rows.map(r=>[r.stepIndex,clock(r.startMs),r.model,integer(r.contextTokens),pc(r.contextUsageRatio),integer(r.contextDeltaTokens),integer(r.inputTokens),integer(r.cacheReadTokens),integer(r.outputTokens),...[r.inputCostUsd,r.cacheCostUsd,r.outputCostUsd,r.totalCostUsd].map(detailUsd)]));
+  }
+  el.lastElementChild.innerHTML=html;
+}
+
+$('pools').innerHTML = ids.map(id => `<article class="pool" id="pool-${id}"><div class="poolhead"><h3>${poolNames[id]} 模型池</h3><span class="badge"></span></div><div class="spend"></div><div class="estimate"></div><p class="sub reading" hidden></p></article>`).join('');
+$('step-sort').onclick = () => {
+  newestStepFirst = !newestStepFirst;
+  $('step-sort').textContent = newestStepFirst ? '排序：最新在上' : '排序：时间正序';
+  renderFold($('steps'));
+};
+$('conversation').onchange=e=>{selectedId=e.target.value;renderHistory();};
+$('refresh').onclick = $('sync').onclick = () => {
+  renderSyncStatus(true, '');
+  post('refresh');
+};
+document.querySelectorAll('details').forEach(el=>el.ontoggle=()=>renderFold(el));
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button'), row=e.target.closest('[data-conv]');
+  if(row){selectedId=row.dataset.conv;renderHistory();$('conversation').focus();return;}
+  if(!btn)return;
+  if(btn.dataset.scope){scope=btn.dataset.scope;document.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',b===btn));renderHistory();}
+  if(btn.dataset.chart){units[btn.dataset.chart]=btn.dataset.unit;drawCharts();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.conv)e.target.click();});
+const tip=$('tip');
+function showTip(target,x,y){
+  const hit=target.closest('[data-tip]');
+  tip.hidden=!hit;
+  if(!hit)return;
+  tip.textContent=hit.dataset.tip;
+  tip.style.left=Math.max(4,Math.min(x+12,innerWidth-tip.offsetWidth-6))+'px';
+  tip.style.top=Math.max(4,Math.min(y+12,innerHeight-tip.offsetHeight-6))+'px';
+}
+document.addEventListener('pointermove',e=>showTip(e.target,e.clientX,e.clientY));
+document.addEventListener('pointerleave',()=>tip.hidden=true);
+document.addEventListener('focusin',e=>{const b=e.target.getBoundingClientRect();showTip(e.target,b.left,b.bottom);});
+document.addEventListener('focusout',()=>tip.hidden=true);
+window.addEventListener('message',({data})=>{
+  if(data.type==='snapshot'){
+    snapshot=data.payload;
+    if(snapshot.history){historyData=snapshot.history;renderHistory();}
+    $('stamp').textContent='最后刷新　'+clock(snapshot.refreshedAtMs);
+    renderWeek();
+    renderSyncStatus(snapshot.syncing, snapshot.syncError);
+  }else if(data.type==='syncStatus'){
+    renderSyncStatus(data.syncing, data.message);
+  }
+});
+post('ready');
+</script></body></html>

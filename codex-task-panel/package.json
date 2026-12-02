@@ -1,0 +1,259 @@
+{
+  "name": "codex-task-panel",
+  "displayName": "Codex Subagents",
+  "description": "统一管理 Codex Subagents 的执行与审核任务、对话内任务卡与 AGY Agent 集成，并在 IDE 中实时跟踪与续聊。",
+  "publisher": "local",
+  "version": "2.1.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codexTasks",
+          "title": "Codex Subagents",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codexTasks": [
+        {
+          "id": "codexTasks.timeline",
+          "name": "任务进度",
+          "when": "!codexTasks.inDetail"
+        },
+        {
+          "when": "codexTasks.inDetail",
+          "id": "codexTasks.detail",
+          "name": "任务对话",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codexTasks.timeline",
+        "contents": "当前工作区的 Codex 任务会显示在这里。"
+      }
+    ],
+    "commands": [
+      {
+        "icon": "$(arrow-left)",
+        "command": "codexTasks.list",
+        "title": "Codex: 显示任务列表"
+      },
+      {
+        "command": "codexTasks.open",
+        "title": "Codex: 打开任务详情"
+      },
+      {
+        "command": "codexTasks.openBeside",
+        "icon": "$(split-horizontal)",
+        "title": "Codex: 在右侧标签页打开对话"
+      },
+      {
+        "command": "codexTasks.openSettings",
+        "icon": "$(gear)",
+        "title": "Codex: 模型与角色设置"
+      },
+      {
+        "command": "codexTasks.syncAgentIntegration",
+        "title": "Codex: 重新同步 Agent 集成"
+      },
+      {
+        "command": "codexTasks.cleanAgentIntegration",
+        "title": "Codex: 清理 Agent 集成（卸载前）"
+      },
+      {
+        "command": "codexTasks.toggleWorkspaceFilter",
+        "icon": "$(filter)",
+        "title": "Codex: 切换工作区过滤（全部 / 仅当前工作区）"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "when": "view == codexTasks.detail",
+          "command": "codexTasks.list",
+          "group": "navigation"
+        },
+        {
+          "when": "view == codexTasks.detail",
+          "command": "codexTasks.openBeside",
+          "group": "navigation"
+        },
+        {
+          "when": "view == codexTasks.timeline || view == codexTasks.detail",
+          "command": "codexTasks.openSettings",
+          "group": "navigation"
+        },
+        {
+          "command": "codexTasks.toggleWorkspaceFilter",
+          "when": "view == codexTasks.timeline",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex Subagents",
+      "properties": {
+        "codexTasks.execModel": {
+          "type": "string",
+          "default": "",
+          "order": 1,
+          "scope": "resource",
+          "description": "执行角色（-Mode exec）使用的 Codex 模型 ID；留空时继承 ~/.codex/config.toml 默认配置。"
+        },
+        "codexTasks.execReasoningEffort": {
+          "type": "string",
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "enumDescriptions": [
+            "继承 CLI 配置",
+            "低",
+            "中",
+            "高",
+            "很高"
+          ],
+          "default": "",
+          "order": 2,
+          "description": "执行角色（Exec）默认推理强度。",
+          "scope": "resource"
+        },
+        "codexTasks.execServiceTier": {
+          "type": "string",
+          "enum": [
+            "default",
+            "fast"
+          ],
+          "enumDescriptions": [
+            "继承 CLI 配置",
+            "使用 fast 档位"
+          ],
+          "default": "default",
+          "order": 3,
+          "description": "执行角色（Exec）推理速度通道（Service Tier）。",
+          "scope": "resource"
+        },
+        "codexTasks.planReviewModel": {
+          "type": "string",
+          "default": "",
+          "order": 4,
+          "scope": "resource",
+          "description": "代码审核角色（-Mode review）使用的 Codex 模型 ID；留空时继承 ~/.codex/config.toml 默认配置。"
+        },
+        "codexTasks.planReviewReasoningEffort": {
+          "type": "string",
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "enumDescriptions": [
+            "继承 CLI 配置",
+            "低",
+            "中",
+            "高",
+            "很高"
+          ],
+          "default": "",
+          "order": 5,
+          "description": "代码审核角色（-Mode review）默认推理强度。",
+          "scope": "resource"
+        },
+        "codexTasks.planReviewServiceTier": {
+          "type": "string",
+          "enum": [
+            "default",
+            "fast"
+          ],
+          "enumDescriptions": [
+            "继承 CLI 配置",
+            "使用 fast 档位"
+          ],
+          "default": "default",
+          "order": 6,
+          "description": "代码审核角色（-Mode review）推理速度通道。",
+          "scope": "resource"
+        },
+        "codexTasks.verbosity": {
+          "type": "string",
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high"
+          ],
+          "enumDescriptions": [
+            "继承 CLI 配置",
+            "简洁",
+            "适中",
+            "详细"
+          ],
+          "default": "low",
+          "order": 7,
+          "description": "模型输出详略度。",
+          "scope": "resource"
+        },
+        "codexTasks.panelPollIntervalMs": {
+          "type": "number",
+          "minimum": 250,
+          "maximum": 5000,
+          "default": 800,
+          "order": 8,
+          "description": "IDE 侧栏与分屏日志实时轮询间隔（毫秒，越小进度跳动越灵敏）。",
+          "scope": "resource"
+        },
+        "codexTasks.cardSyncThrottleMs": {
+          "type": "number",
+          "minimum": 300,
+          "maximum": 5000,
+          "default": 1200,
+          "order": 9,
+          "description": "后台运行期间自动更新对话内任务卡 HTML 的节流间隔（毫秒）。",
+          "scope": "resource"
+        },
+        "codexTasks.filterByWorkspace": {
+          "type": "boolean",
+          "default": false,
+          "order": 10,
+          "description": "仅显示与当前工作区匹配的已归档任务（活跃中的任务始终显示）。"
+        },
+        "codexTasks.pwshPath": {
+          "type": "string",
+          "default": "",
+          "order": 11,
+          "description": "PowerShell 7 (pwsh) 可执行文件绝对路径；留空时自动从系统 PATH 查找 pwsh。",
+          "scope": "resource"
+        },
+        "codexTasks.nodePath": {
+          "type": "string",
+          "default": "",
+          "order": 12,
+          "description": "Node.js 可执行文件绝对路径；留空时自动从系统 PATH 查找 node。",
+          "scope": "resource"
+        }
+      }
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CCSCovenant/antigravity-ide-extensions.git"
+  },
+  "homepage": "https://github.com/CCSCovenant/antigravity-ide-extensions#readme"
+}

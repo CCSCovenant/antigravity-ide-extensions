@@ -1,0 +1,13 @@
+# VSIX build artifacts (published via GitHub Releases)
+*.vsix
+*.vsix.tmp
+
+# Dependencies & caches
+node_modules/
+.vscode-test/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
